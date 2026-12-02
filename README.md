@@ -1,20 +1,21 @@
 # Seenly Desktop
 
-Кроссплатформенный десктопный экранный переводчик в духе [Seenly](https://github.com/bropines/seenly) — один автономный бинарник без зависимостей для **Windows**, **macOS** и **Linux (X11 / Wayland)**.
+Cross-platform desktop screen translator in the spirit of [Seenly](https://github.com/bropines/seenly) — a single standalone binary for **Windows**, **macOS**, and **Linux (X11 / Wayland)**.
 
-По нажатию горячей клавиши снимает экран, отправляет в Google Lens через [`chrome-lens-rs`](https://github.com/bropines/chrome-lens-rs) и рисует перевод **прямо поверх кнопок, меню, комиксов и диалогов** на их местах — без вмешательства в файлы и память игр.
+Captures the screen on a global hotkey, sends it to Google Lens via [`chrome-lens-rs`](https://github.com/bropines/chrome-lens-rs), and renders translations **directly in place** over buttons, menus, comics, and dialogue boxes without touching game files or process memory.
 
-## Возможности
+## Features
 
-- **Перевод в 1 нажатие:** `F8` (или `Alt + T`) переводит весь экран на месте; повторное нажатие скрывает плашки. `F9` — обновить перевод.
-- **Прозрачность для мышки:** клики проходят сквозь плашки — можно сразу нажимать на переведённые кнопки.
-- **Мини-области (до 10+ зон в 1 запрос):** выделите нужные зоны на экране (диалоги, имя персонажа, описания) — они склеиваются в один компактный коллаж и распознаются одним запросом.
-- **Привязка к окну (Windows):** плашки автоматически скрываются при сворачивании игры или `Alt + Tab` и возвращаются обратно при переключении в игру.
-- **Словари (глоссарии):** создание, редактирование, экспорт и импорт (`.txt`, `.json`, формат `MORT /s`). Базовый словарь Honkai Impact 3rd включён как пример.
-- **Fluent Design:** интерфейс на `egui 0.37` + [`pinus-egui-kit`](https://github.com/bropines/pinus-egui-kit) (системная тема/акцент, Mica backdrop, кастомный заголовок).
-- **Запуск от администратора (Windows):** встроен UAC-манифест `requireAdministrator`, чтобы глобальные хоткеи работали поверх игр.
+- **One-key in-place translation:** `F8` (or `Alt + T`) translates the screen in place; pressing it again hides the overlay. `F9` refreshes the current screen immediately.
+- **Click-through overlay:** mouse clicks pass right through the translated badges so you can interact with translated UI elements directly.
+- **Anti-overlap layout & font scaling:** resolves vertical collisions between adjacent badges and lets you adjust background opacity and font size scale (`0.50`–`1.60`).
+- **Mini-regions (10+ zones in 1 request):** interactively select specific screen regions (dialogue box, speaker name, skill descriptions) — they are stitched into a single compact collage and scanned in one Lens request.
+- **Window binding (Windows):** automatically hides badges when the target game/app is minimized or unfocused (`Alt + Tab`) and restores them when you switch back.
+- **Dictionaries (glossaries):** create, edit, export, and import term replacements (`.txt`, `.json`, or MORT `/s` format).
+- **Fluent UI:** built with `egui 0.37` and [`pinus-egui-kit`](https://github.com/bropines/pinus-egui-kit) (system theme & accent, Mica backdrop, custom title bar, system tray).
+- **Admin elevation (Windows):** embeds a `requireAdministrator` UAC manifest so global hotkeys work over elevated/borderless games.
 
-## Сборка
+## Building
 
 ```bash
 # Windows (MSVC)
@@ -24,8 +25,14 @@ cargo +stable-x86_64-pc-windows-msvc build --release
 cargo build --release
 ```
 
-## Тесты
+On Linux, install the X11/Wayland/PipeWire development libraries first (see [`.github/workflows/build.yml`](.github/workflows/build.yml)).
+
+## Testing
 
 ```bash
 cargo test
 ```
+
+## License
+
+MIT
