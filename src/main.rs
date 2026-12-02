@@ -8,6 +8,7 @@ mod overlay;
 #[path = "overlay_unix.rs"]
 mod overlay;
 
+#[cfg(windows)]
 use std::collections::HashSet;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
