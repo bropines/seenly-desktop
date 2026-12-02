@@ -1,0 +1,37 @@
+[package]
+name = "hi3_lens_overlay"
+version = "3.0.0"
+edition = "2021"
+build = "build.rs"
+
+[dependencies]
+chrome_lens_ocr = { git = "https://github.com/bropines/chrome-lens-rs", default-features = false, features = ["client"] }
+tokio = { version = "1", features = ["rt-multi-thread"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+eframe = { version = "0.37", default-features = false, features = ["default_fonts", "glow"] }
+pinus-egui-kit = { git = "https://github.com/bropines/pinus-egui-kit", rev = "ac6c8892b16b0543914ec705dee3979d595a2d7c" }
+rfd = "0.15"
+
+[patch.crates-io]
+eframe = { git = "https://github.com/bropines/pinus-egui-kit", rev = "ac6c8892b16b0543914ec705dee3979d595a2d7c" }
+
+[dependencies.windows]
+version = "0.58"
+features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_Graphics_GdiPlus",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Threading",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+]
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
