@@ -1,0 +1,52 @@
+name: Build & Release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust (MSVC)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Rust Cache
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build Release
+        run: cargo build --release --locked
+
+      - name: Package Zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/HI3_Lens_Overlay | Out-Null
+          Copy-Item target/release/hi3_lens_overlay.exe dist/HI3_Lens_Overlay/hi3_lens_overlay.exe
+          Copy-Item КАК_ПОЛЬЗОВАТЬСЯ.txt dist/HI3_Lens_Overlay/КАК_ПОЛЬЗОВАТЬСЯ.txt
+          Copy-Item README.md dist/HI3_Lens_Overlay/README.md
+          Compress-Archive -Path dist/HI3_Lens_Overlay -DestinationPath HI3_Lens_Overlay-windows-x64.zip -Force
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HI3_Lens_Overlay-windows-x64
+          path: HI3_Lens_Overlay-windows-x64.zip
+
+      - name: Release on Tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: HI3_Lens_Overlay-windows-x64.zip
+          generate_release_notes: true
