@@ -1475,23 +1475,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70"
 
 [[package]]
-name = "hi3_lens_overlay"
-version = "3.1.0"
-dependencies = [
- "chrome_lens_ocr",
- "eframe",
- "global-hotkey",
- "image",
- "pinus-egui-kit",
- "rfd",
- "serde",
- "serde_json",
- "tokio",
- "windows 0.58.0",
- "xcap",
-]
-
-[[package]]
 name = "http"
 version = "1.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3479,6 +3462,23 @@ checksum = "6ce2691df843ecc5d231c0b14ece2acc3efb62c0a398c7e1d875f3983ce020e3"
 dependencies = [
  "core-foundation-sys",
  "libc",
+]
+
+[[package]]
+name = "seenly_desktop"
+version = "3.1.0"
+dependencies = [
+ "chrome_lens_ocr",
+ "eframe",
+ "global-hotkey",
+ "image",
+ "pinus-egui-kit",
+ "rfd",
+ "serde",
+ "serde_json",
+ "tokio",
+ "windows 0.58.0",
+ "xcap",
 ]
 
 [[package]]

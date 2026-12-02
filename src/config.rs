@@ -135,10 +135,10 @@ pub fn default_hi3_dictionary() -> Dictionary {
 pub fn config_path() -> PathBuf {
     if let Ok(exe) = std::env::current_exe() {
         if let Some(dir) = exe.parent() {
-            return dir.join("hi3_lens_config.json");
+            return dir.join("seenly_desktop_config.json");
         }
     }
-    PathBuf::from("hi3_lens_config.json")
+    PathBuf::from("seenly_desktop_config.json")
 }
 
 pub fn load_config() -> AppConfig {

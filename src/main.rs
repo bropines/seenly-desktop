@@ -224,8 +224,8 @@ impl eframe::App for LensGuiApp {
 
         egui::CentralPanel::default()
             .frame(egui::Frame::NONE)
-            .show_inside(ui, |ui| {
-                let caption = Caption::new("HI3 Lens Переводчик");
+            .show(ui, |ui| {
+                let caption = Caption::new("Seenly Desktop");
                 chrome::frame(ui, &self.theme, &self.style_opts, &caption);
 
                 egui::Frame::NONE
@@ -763,12 +763,12 @@ fn main() -> eframe::Result<()> {
             .with_min_inner_size([640.0, 460.0])
             .with_decorations(false)
             .with_transparent(true)
-            .with_title("HI3 Lens Переводчик"),
+            .with_title("Seenly Desktop"),
         ..Default::default()
     };
 
     eframe::run_native(
-        "HI3 Lens Переводчик",
+        "Seenly Desktop",
         options,
         Box::new(move |cc| Ok(Box::new(LensGuiApp::new(cc, shared)))),
     )

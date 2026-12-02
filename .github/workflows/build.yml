@@ -19,16 +19,16 @@ jobs:
         include:
           - os: windows-latest
             target: x86_64-pc-windows-msvc
-            artifact: HI3_Lens_Overlay-windows-x64.zip
-            bin_name: hi3_lens_overlay.exe
+            artifact: Seenly-Desktop-windows-x64.zip
+            bin_name: seenly_desktop.exe
           - os: macos-latest
             target: aarch64-apple-darwin
-            artifact: HI3_Lens_Overlay-macos-arm64.tar.gz
-            bin_name: hi3_lens_overlay
+            artifact: Seenly-Desktop-macos-arm64.tar.gz
+            bin_name: seenly_desktop
           - os: ubuntu-latest
             target: x86_64-unknown-linux-gnu
-            artifact: HI3_Lens_Overlay-linux-x64.tar.gz
-            bin_name: hi3_lens_overlay
+            artifact: Seenly-Desktop-linux-x64.tar.gz
+            bin_name: seenly_desktop
 
     runs-on: ${{ matrix.os }}
 
@@ -64,20 +64,18 @@ jobs:
         if: matrix.os == 'windows-latest'
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force -Path dist/HI3_Lens_Overlay | Out-Null
-          Copy-Item target/${{ matrix.target }}/release/hi3_lens_overlay.exe dist/HI3_Lens_Overlay/hi3_lens_overlay.exe
-          Copy-Item КАК_ПОЛЬЗОВАТЬСЯ.txt dist/HI3_Lens_Overlay/КАК_ПОЛЬЗОВАТЬСЯ.txt
-          Copy-Item README.md dist/HI3_Lens_Overlay/README.md
-          Compress-Archive -Path dist/HI3_Lens_Overlay -DestinationPath ${{ matrix.artifact }} -Force
+          New-Item -ItemType Directory -Force -Path dist/Seenly_Desktop | Out-Null
+          Copy-Item target/${{ matrix.target }}/release/seenly_desktop.exe dist/Seenly_Desktop/seenly_desktop.exe
+          Copy-Item README.md dist/Seenly_Desktop/README.md
+          Compress-Archive -Path dist/Seenly_Desktop -DestinationPath ${{ matrix.artifact }} -Force
 
       - name: Package Unix Tarball
         if: matrix.os != 'windows-latest'
         run: |
-          mkdir -p dist/HI3_Lens_Overlay
-          cp target/${{ matrix.target }}/release/${{ matrix.bin_name }} dist/HI3_Lens_Overlay/
-          cp README.md dist/HI3_Lens_Overlay/
-          cp КАК_ПОЛЬЗОВАТЬСЯ.txt dist/HI3_Lens_Overlay/
-          tar -czf ${{ matrix.artifact }} -C dist HI3_Lens_Overlay
+          mkdir -p dist/Seenly_Desktop
+          cp target/${{ matrix.target }}/release/${{ matrix.bin_name }} dist/Seenly_Desktop/
+          cp README.md dist/Seenly_Desktop/
+          tar -czf ${{ matrix.artifact }} -C dist Seenly_Desktop
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
