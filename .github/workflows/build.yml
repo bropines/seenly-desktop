@@ -12,41 +12,89 @@ permissions:
   contents: write
 
 jobs:
-  build-windows:
-    runs-on: windows-latest
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            artifact: HI3_Lens_Overlay-windows-x64.zip
+            bin_name: hi3_lens_overlay.exe
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            artifact: HI3_Lens_Overlay-macos-arm64.tar.gz
+            bin_name: hi3_lens_overlay
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            artifact: HI3_Lens_Overlay-linux-x64.tar.gz
+            bin_name: hi3_lens_overlay
+
+    runs-on: ${{ matrix.os }}
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install Rust (MSVC)
+      - name: Install Linux dependencies (X11 + Wayland + PipeWire)
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libxcb1-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev \
+            libxrandr-dev libxkbcommon-dev libxkbcommon-x11-dev \
+            libdbus-1-dev libpipewire-0.3-dev libspa-0.2-dev \
+            libwayland-dev libgl1-mesa-dev libgtk-3-dev clang
+
+      - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: x86_64-pc-windows-msvc
+          targets: ${{ matrix.target }}
 
       - name: Rust Cache
         uses: Swatinem/rust-cache@v2
 
       - name: Build Release
-        run: cargo build --release --locked
+        run: cargo build --release --target ${{ matrix.target }}
 
-      - name: Package Zip
+      - name: Package Windows Zip
+        if: matrix.os == 'windows-latest'
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist/HI3_Lens_Overlay | Out-Null
-          Copy-Item target/release/hi3_lens_overlay.exe dist/HI3_Lens_Overlay/hi3_lens_overlay.exe
+          Copy-Item target/${{ matrix.target }}/release/hi3_lens_overlay.exe dist/HI3_Lens_Overlay/hi3_lens_overlay.exe
           Copy-Item КАК_ПОЛЬЗОВАТЬСЯ.txt dist/HI3_Lens_Overlay/КАК_ПОЛЬЗОВАТЬСЯ.txt
           Copy-Item README.md dist/HI3_Lens_Overlay/README.md
-          Compress-Archive -Path dist/HI3_Lens_Overlay -DestinationPath HI3_Lens_Overlay-windows-x64.zip -Force
+          Compress-Archive -Path dist/HI3_Lens_Overlay -DestinationPath ${{ matrix.artifact }} -Force
+
+      - name: Package Unix Tarball
+        if: matrix.os != 'windows-latest'
+        run: |
+          mkdir -p dist/HI3_Lens_Overlay
+          cp target/${{ matrix.target }}/release/${{ matrix.bin_name }} dist/HI3_Lens_Overlay/
+          cp README.md dist/HI3_Lens_Overlay/
+          cp КАК_ПОЛЬЗОВАТЬСЯ.txt dist/HI3_Lens_Overlay/
+          tar -czf ${{ matrix.artifact }} -C dist HI3_Lens_Overlay
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: HI3_Lens_Overlay-windows-x64
-          path: HI3_Lens_Overlay-windows-x64.zip
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.artifact }}
 
-      - name: Release on Tag
-        if: startsWith(github.ref, 'refs/tags/v')
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: HI3_Lens_Overlay-windows-x64.zip
+          files: artifacts/*
           generate_release_notes: true

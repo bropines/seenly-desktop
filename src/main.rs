@@ -1,7 +1,11 @@
-#![windows_subsystem = "windows"]
+#![cfg_attr(windows, windows_subsystem = "windows")]
 
 mod capture;
 mod config;
+#[cfg(windows)]
+mod overlay;
+#[cfg(not(windows))]
+#[path = "overlay_unix.rs"]
 mod overlay;
 
 use std::collections::HashSet;
@@ -29,6 +33,7 @@ enum Tab {
     Help,
 }
 
+#[cfg(windows)]
 fn list_running_windows() -> Vec<(String, String)> {
     use windows::Win32::Foundation::{BOOL, HWND, LPARAM};
     use windows::Win32::System::Threading::{
@@ -113,6 +118,11 @@ fn list_running_windows() -> Vec<(String, String)> {
         let _ = EnumWindows(Some(enum_cb), LPARAM(&mut ctx as *mut Ctx as isize));
     }
     ctx.items
+}
+
+#[cfg(not(windows))]
+fn list_running_windows() -> Vec<(String, String)> {
+    vec![("auto".to_string(), "Авто (активный экран)".to_string())]
 }
 
 struct LensGuiApp {
@@ -246,6 +256,9 @@ impl eframe::App for LensGuiApp {
                         });
                     });
             });
+
+        #[cfg(not(windows))]
+        overlay::draw_unix_viewports(&ctx, &self.shared);
 
         ctx.request_repaint_after(std::time::Duration::from_millis(250));
     }
@@ -710,20 +723,31 @@ impl LensGuiApp {
 
 fn setup_fonts(ctx: &egui::Context) {
     let mut fonts = egui::FontDefinitions::default();
-    if let Ok(bytes) = std::fs::read(r"C:\Windows\Fonts\segoeui.ttf") {
-        fonts
-            .font_data
-            .insert("segoeui".to_owned(), egui::FontData::from_owned(bytes).into());
-        fonts
-            .families
-            .entry(egui::FontFamily::Proportional)
-            .or_default()
-            .insert(0, "segoeui".to_owned());
-        fonts
-            .families
-            .entry(egui::FontFamily::Monospace)
-            .or_default()
-            .insert(0, "segoeui".to_owned());
+    let candidates = [
+        r"C:\Windows\Fonts\segoeui.ttf",
+        "/System/Library/Fonts/SFNS.ttf",
+        "/System/Library/Fonts/Supplemental/Arial Unicode.ttf",
+        "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/TTF/DejaVuSans.ttf",
+    ];
+    for path in candidates {
+        if let Ok(bytes) = std::fs::read(path) {
+            fonts
+                .font_data
+                .insert("sysfont".to_owned(), egui::FontData::from_owned(bytes).into());
+            fonts
+                .families
+                .entry(egui::FontFamily::Proportional)
+                .or_default()
+                .insert(0, "sysfont".to_owned());
+            fonts
+                .families
+                .entry(egui::FontFamily::Monospace)
+                .or_default()
+                .insert(0, "sysfont".to_owned());
+            break;
+        }
     }
     ctx.set_fonts(fonts);
 }

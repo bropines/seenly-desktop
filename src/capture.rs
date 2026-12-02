@@ -1,12 +1,6 @@
 use crate::config::{apply_dictionaries, Dictionary, ScreenRegion};
 use chrome_lens_ocr::Page;
-use image::{imageops, ImageBuffer, Rgba, RgbaImage};
-use windows::Win32::Foundation::HWND;
-use windows::Win32::Graphics::Gdi::{
-    BitBlt, CreateCompatibleBitmap, CreateCompatibleDC, DeleteDC, DeleteObject, GetDC, GetDIBits,
-    ReleaseDC, SelectObject, BITMAPINFO, BITMAPINFOHEADER, BI_RGB, DIB_RGB_COLORS, SRCCOPY,
-};
-use windows::Win32::UI::WindowsAndMessaging::{GetSystemMetrics, SM_CXSCREEN, SM_CYSCREEN};
+use image::{imageops, Rgba, RgbaImage};
 
 #[derive(Clone, Debug)]
 pub struct OverlayBlock {
@@ -36,7 +30,17 @@ pub struct CollagePayload {
     pub slices: Vec<CollageSlice>,
 }
 
+#[cfg(windows)]
 pub unsafe fn capture_screen_rgba() -> Result<(RgbaImage, u32, u32), String> {
+    use image::ImageBuffer;
+    use windows::Win32::Foundation::HWND;
+    use windows::Win32::Graphics::Gdi::{
+        BitBlt, CreateCompatibleBitmap, CreateCompatibleDC, DeleteDC, DeleteObject, GetDC,
+        GetDIBits, ReleaseDC, SelectObject, BITMAPINFO, BITMAPINFOHEADER, BI_RGB, DIB_RGB_COLORS,
+        SRCCOPY,
+    };
+    use windows::Win32::UI::WindowsAndMessaging::{GetSystemMetrics, SM_CXSCREEN, SM_CYSCREEN};
+
     let width = GetSystemMetrics(SM_CXSCREEN);
     let height = GetSystemMetrics(SM_CYSCREEN);
     if width <= 0 || height <= 0 {
@@ -91,6 +95,22 @@ pub unsafe fn capture_screen_rgba() -> Result<(RgbaImage, u32, u32), String> {
     let img: RgbaImage = ImageBuffer::from_raw(width as u32, height as u32, pixels)
         .ok_or_else(|| "ImageBuffer failed".to_string())?;
     Ok((img, width as u32, height as u32))
+}
+
+#[cfg(not(windows))]
+pub unsafe fn capture_screen_rgba() -> Result<(RgbaImage, u32, u32), String> {
+    let monitors = xcap::Monitor::all().map_err(|e| format!("xcap error: {e}"))?;
+    let primary = monitors
+        .iter()
+        .find(|m| m.is_primary().unwrap_or(false))
+        .or_else(|| monitors.first())
+        .ok_or_else(|| "Монитор не найден".to_string())?;
+    let img = primary
+        .capture_image()
+        .map_err(|e| format!("Ошибка захвата экрана: {e}"))?;
+    let w = img.width();
+    let h = img.height();
+    Ok((img, w, h))
 }
 
 pub fn encode_png(img: &RgbaImage) -> Result<Vec<u8>, String> {

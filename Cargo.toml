@@ -1,6 +1,6 @@
 [package]
 name = "hi3_lens_overlay"
-version = "3.0.0"
+version = "3.1.0"
 edition = "2021"
 build = "build.rs"
 
@@ -17,7 +17,7 @@ rfd = "0.15"
 [patch.crates-io]
 eframe = { git = "https://github.com/bropines/pinus-egui-kit", rev = "ac6c8892b16b0543914ec705dee3979d595a2d7c" }
 
-[dependencies.windows]
+[target.'cfg(windows)'.dependencies.windows]
 version = "0.58"
 features = [
     "Win32_Foundation",
@@ -29,6 +29,10 @@ features = [
     "Win32_UI_Shell",
     "Win32_UI_WindowsAndMessaging",
 ]
+
+[target.'cfg(not(windows))'.dependencies]
+xcap = "0.9"
+global-hotkey = "0.10"
 
 [profile.release]
 opt-level = "z"
