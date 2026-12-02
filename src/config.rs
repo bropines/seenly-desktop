@@ -323,3 +323,45 @@ pub fn vk_name(vk: u32) -> &'static str {
         _ => "F8",
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_apply_dictionaries_case_insensitive_and_disabled() {
+        let mut d = default_hi3_dictionary();
+        let out = apply_dictionaries("The herrscher of Schicksal", std::slice::from_ref(&d));
+        assert_eq!(out, "The Херршер of Шиксал");
+
+        d.enabled = false;
+        let out2 = apply_dictionaries("The herrscher of Schicksal", &[d]);
+        assert_eq!(out2, "The herrscher of Schicksal");
+    }
+
+    #[test]
+    fn test_import_mort_and_txt_and_json() {
+        let dir = std::env::temp_dir();
+        let mort_p = dir.join("hi3_test_mort.txt");
+        std::fs::write(&mort_p, "/s\nHerrscher\nХерршер\n\n/s\nBronya\nБроня\n").unwrap();
+        let d1 = import_dictionary(&mort_p).unwrap();
+        assert_eq!(d1.entries.len(), 2);
+        assert_eq!(d1.entries[0].src, "Herrscher");
+        assert_eq!(d1.entries[1].dst, "Броня");
+        let _ = std::fs::remove_file(&mort_p);
+
+        let txt_p = dir.join("hi3_test_txt.txt");
+        std::fs::write(&txt_p, "Schicksal = Шиксал\nStigmata -> Стигматы\n").unwrap();
+        let d2 = import_dictionary(&txt_p).unwrap();
+        assert_eq!(d2.entries.len(), 2);
+        assert_eq!(d2.entries[1].dst, "Стигматы");
+        let _ = std::fs::remove_file(&txt_p);
+
+        let json_p = dir.join("hi3_test_json.json");
+        std::fs::write(&json_p, r#"{"Valkyrie": "Валькирия"}"#).unwrap();
+        let d3 = import_dictionary(&json_p).unwrap();
+        assert_eq!(d3.entries.len(), 1);
+        assert_eq!(d3.entries[0].dst, "Валькирия");
+        let _ = std::fs::remove_file(&json_p);
+    }
+}

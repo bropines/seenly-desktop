@@ -54,6 +54,9 @@ jobs:
       - name: Rust Cache
         uses: Swatinem/rust-cache@v2
 
+      - name: Run Unit Tests
+        run: cargo test --target ${{ matrix.target }}
+
       - name: Build Release
         run: cargo build --release --target ${{ matrix.target }}
 

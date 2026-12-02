@@ -222,7 +222,7 @@ pub fn draw_unix_viewports(ctx: &egui::Context, shared: &Arc<SharedRuntime>) {
                 egui::CentralPanel::default()
                     .frame(egui::Frame::NONE)
                     .show(ctx, |ui| {
-                        let rect = ctx.content_rect();
+                        let rect = ui.ctx().content_rect();
                         let w_total = rect.width().max(1.0);
                         let h_total = rect.height().max(1.0);
                         let painter = ui.painter();
@@ -378,7 +378,7 @@ pub fn draw_unix_viewports(ctx: &egui::Context, shared: &Arc<SharedRuntime>) {
                 egui::CentralPanel::default()
                     .frame(egui::Frame::NONE)
                     .show(ctx, |ui| {
-                        let rect = ctx.content_rect();
+                        let rect = ui.ctx().content_rect();
                         let resp = ui.allocate_rect(rect, egui::Sense::drag());
                         let painter = ui.painter();
                         painter.rect_filled(
@@ -394,7 +394,7 @@ pub fn draw_unix_viewports(ctx: &egui::Context, shared: &Arc<SharedRuntime>) {
                             egui::Color32::WHITE,
                         );
 
-                        if ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
+                        if ui.ctx().input(|i| i.key_pressed(egui::Key::Escape)) {
                             *st.pick_drag.lock().unwrap() = None;
                             st.picking.store(false, Ordering::SeqCst);
                         }

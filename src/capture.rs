@@ -272,3 +272,89 @@ pub fn map_page_to_blocks(
     }
     out
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use chrome_lens_ocr::{CoordinateType, GeometryData, Line, Paragraph, Translation};
+
+    #[test]
+    fn test_collage_build_and_coordinate_mapping() {
+        let full = RgbaImage::new(1920, 1080);
+        let regions = vec![
+            ScreenRegion {
+                name: "r1".into(),
+                enabled: true,
+                x: 100,
+                y: 800,
+                w: 800,
+                h: 120,
+            },
+            ScreenRegion {
+                name: "disabled".into(),
+                enabled: false,
+                x: 0,
+                y: 0,
+                w: 200,
+                h: 200,
+            },
+            ScreenRegion {
+                name: "r2".into(),
+                enabled: true,
+                x: 200,
+                y: 100,
+                w: 400,
+                h: 80,
+            },
+        ];
+
+        let col = build_regions_collage(&full, 1920, 1080, &regions).unwrap();
+        assert_eq!(col.slices.len(), 2);
+        assert_eq!(col.collage_w, 840);
+        assert_eq!(col.collage_h, 20 + 120 + 20 + 80 + 20);
+
+        // Paragraph centered inside slice 2 (orig_y=100, collage_y=160, h=80)
+        let cy_norm = (160.0 + 40.0) / col.collage_h as f32;
+        let cx_norm = (20.0 + 100.0) / col.collage_w as f32;
+        let w_norm = 100.0 / col.collage_w as f32;
+        let h_norm = 20.0 / col.collage_h as f32;
+
+        let page = Page {
+            full_text: String::new(),
+            language: None,
+            translation: None,
+            image_width: col.collage_w as i32,
+            image_height: col.collage_h as i32,
+            paragraphs: vec![Paragraph {
+                text: "Hello".into(),
+                language: None,
+                lines: vec![Line {
+                    text: "Hello".into(),
+                    words: vec![],
+                    geometry: Some(GeometryData {
+                        center_x: cx_norm,
+                        center_y: cy_norm,
+                        width: w_norm,
+                        height: h_norm,
+                        rotation_z: 0.0,
+                        angle_deg: 0.0,
+                        coordinate_type: CoordinateType::Normalized,
+                    }),
+                    translation: Some("Привет".into()),
+                }],
+                geometry: None,
+                translation: Some(Translation {
+                    text: "Привет".into(),
+                    source_language: None,
+                    target_language: None,
+                }),
+            }],
+        };
+
+        let blocks = map_page_to_blocks(&page, Some(&col), &[]);
+        assert_eq!(blocks.len(), 1);
+        assert_eq!(blocks[0].text, "Привет");
+        assert!((blocks[0].x * 1920.0 - 250.0).abs() < 2.0);
+        assert!((blocks[0].y * 1080.0 - 130.0).abs() < 2.0);
+    }
+}
